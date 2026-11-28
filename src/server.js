@@ -32,6 +32,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'change-me-founder-secret';
 const CHECKOUT_URL = process.env.CHECKOUT_URL || '';
+const DISCORD_CONTACT = process.env.DISCORD_CONTACT || 'DM the founder on Discord';
 const FREE_SCAN_LIMIT = 3;
 const FREE_TRACKER_LIMIT = 5;
 
@@ -76,7 +77,12 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.get('/api/config', (_req, res) => {
-  res.json({ checkoutUrl: CHECKOUT_URL, freeScanLimit: FREE_SCAN_LIMIT, freeTrackerLimit: FREE_TRACKER_LIMIT });
+  res.json({
+    checkoutUrl: CHECKOUT_URL,
+    discordContact: DISCORD_CONTACT,
+    freeScanLimit: FREE_SCAN_LIMIT,
+    freeTrackerLimit: FREE_TRACKER_LIMIT
+  });
 });
 
 app.post('/api/parse-resume', async (req, res) => {

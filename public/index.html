@@ -575,8 +575,8 @@
         <button onclick="closeModals()" class="text-zinc-400 hover:text-white text-sm cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-zinc-300 leading-relaxed">
-        1. Complete checkout ($29/mo or $39 Job-Hunt Pass) to receive your Pro License Key.<br/>
-        2. Sign in to your free account and enter your key below to unlock immediately.
+        1. <span id="discordPrompt" class="font-semibold text-white">DM the founder on Discord</span> with your plan (<strong>$29/mo</strong> or <strong>$39 Job-Hunt Pass</strong>) to pay and receive your Pro Key.<br/>
+        2. Sign in with your Gmail account and paste your key below to unlock immediately.
       </p>
       <a id="checkoutLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs">
         Go to Checkout ↗
@@ -711,6 +711,9 @@
     async function loadConfig() {
       const res = await fetch('/api/config');
       const data = await res.json();
+      if (data.discordContact) {
+        document.getElementById('discordPrompt').textContent = `Message on Discord (${data.discordContact})`;
+      }
       if (data.checkoutUrl) {
         const link = document.getElementById('checkoutLink');
         link.href = data.checkoutUrl;
