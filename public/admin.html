@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoleReady Admin — Accounts &amp; Licenses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FAFAFA] text-zinc-900 min-h-screen antialiased">
+  <header class="bg-white border-b border-zinc-200">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/" class="font-semibold text-sm text-zinc-950">RoleReady</a>
+        <span class="text-xs px-2 py-0.5 rounded bg-zinc-100 text-zinc-600 font-medium">Admin</span>
+      </div>
+      <button id="lockBtn" onclick="lockAdmin()" class="hidden text-xs text-zinc-500 hover:text-zinc-900 cursor-pointer">Lock</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <!-- Admin Login -->
+    <section id="loginBox" class="max-w-sm mx-auto bg-white border border-zinc-200 rounded-2xl p-6 space-y-4 shadow-sm">
+      <div>
+        <h1 class="text-base font-semibold text-zinc-950">Founder Admin Login</h1>
+        <p class="text-xs text-zinc-500 mt-1">Enter your <code class="font-mono">ADMIN_SECRET</code> from Render → Environment.</p>
+      </div>
+      <input id="secretInput" type="password" placeholder="ADMIN_SECRET" class="w-full px-3.5 py-2.5 rounded-lg border border-zinc-300 text-sm" />
+      <p id="loginErr" class="hidden text-xs text-rose-600 font-medium"></p>
+      <button onclick="unlockAdmin()" class="w-full py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer">
+        Open Admin Dashboard
+      </button>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="hidden space-y-8">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <div class="text-xs text-zinc-500">Total Users</div>
+          <div id="statTotal" class="text-2xl font-semibold mt-1">0</div>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <div class="text-xs text-zinc-500">Pro Users</div>
+          <div id="statPro" class="text-2xl font-semibold text-emerald-700 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <div class="text-xs text-zinc-500">Free Users</div>
+          <div id="statFree" class="text-2xl font-semibold mt-1">0</div>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-4">
+          <div class="text-xs text-zinc-500">License Keys</div>
+          <div id="statKeys" class="text-2xl font-semibold mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- License Key Generator -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-950">Pro License Keys</h2>
+            <p class="text-xs text-zinc-500">Generate a single-use key to send to a paying customer.</p>
+          </div>
+          <button onclick="createKey()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+            + Generate Pro Key
+          </button>
+        </div>
+        <div id="keysList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Users Table -->
+      <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-4 overflow-x-auto">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-zinc-950">User Accounts</h2>
+          <button onclick="loadOverview()" class="text-xs text-blue-600 hover:underline cursor-pointer">Refresh</button>
+        </div>
+        <table class="w-full text-left text-xs">
+          <thead class="text-zinc-500 border-b border-zinc-200">
+            <tr>
+              <th class="py-2 pr-4">Email</th>
+              <th class="py-2 pr-4">Plan</th>
+              <th class="py-2 pr-4">Scans Used</th>
+              <th class="py-2 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody" class="divide-y divide-zinc-100"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let adminSecret = sessionStorage.getItem('rr_admin_secret') || '';
+
+    function headers() {
+      return { 'Content-Type': 'application/json', 'x-admin-secret': adminSecret };
+    }
+
+    window.lockAdmin = () => {
+      sessionStorage.removeItem('rr_admin_secret');
+      adminSecret = '';
+      document.getElementById('dashboard').classList.add('hidden');
+      document.getElementById('lockBtn').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+    };
+
+    window.unlockAdmin = async () => {
+      adminSecret = document.getElementById('secretInput').value.trim();
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      const ok = await loadOverview();
+      if (!ok) {
+        err.textContent = 'Invalid ADMIN_SECRET.';
+        err.classList.remove('hidden');
+        return;
+      }
+      sessionStorage.setItem('rr_admin_secret', adminSecret);
+    };
+
+    window.loadOverview = async () => {
+      if (!adminSecret) return false;
+      const res = await fetch('/api/admin/overview', { headers: headers() });
+      if (!res.ok) return false;
+      const data = await res.json();
+
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('lockBtn').classList.remove('hidden');
+
+      document.getElementById('statTotal').textContent = data.stats.totalUsers;
+      document.getElementById('statPro').textContent = data.stats.proUsers;
+      document.getElementById('statFree').textContent = data.stats.freeUsers;
+      document.getElementById('statKeys').textContent = data.stats.totalLicenses;
+
+      document.getElementById('keysList').innerHTML = data.licenses.length
+        ? data.licenses
+            .slice()
+            .reverse()
+            .map(
+              (l) => `
+              <div class="p-2.5 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2">
+                <span class="font-mono font-semibold text-zinc-900">${l.key}</span>
+                <span class="${l.usedBy ? 'text-emerald-700' : 'text-amber-700'}">${l.usedBy ? 'Redeemed' : 'Unused'}</span>
+              </div>`
+            )
+            .join('')
+        : '<p class="text-zinc-400">No license keys generated yet.</p>';
+
+      document.getElementById('usersBody').innerHTML = data.users.length
+        ? data.users
+            .map(
+              (u) => `
+              <tr>
+                <td class="py-3 pr-4 font-medium text-zinc-900">${u.email}</td>
+                <td class="py-3 pr-4">
+                  <span class="px-2 py-0.5 rounded font-semibold ${u.plan === 'pro' ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-600'}">
+                    ${u.plan.toUpperCase()}
+                  </span>
+                </td>
+                <td class="py-3 pr-4 font-mono">${u.scansUsed}</td>
+                <td class="py-3 text-right space-x-2">
+                  <button onclick="setPlan('${u.id}', '${u.plan === 'pro' ? 'free' : 'pro'}')" class="px-2.5 py-1 rounded bg-zinc-950 text-white cursor-pointer">
+                    ${u.plan === 'pro' ? 'Set Free' : 'Make Pro'}
+                  </button>
+                  <button onclick="resetScans('${u.id}')" class="px-2.5 py-1 rounded border border-zinc-300 bg-white text-zinc-700 cursor-pointer">
+                    Reset Scans
+                  </button>
+                </td>
+              </tr>`
+            )
+            .join('')
+        : '<tr><td colspan="4" class="py-4 text-zinc-400">No users registered yet.</td></tr>';
+
+      return true;
+    };
+
+    window.createKey = async () => {
+      await fetch('/api/admin/generate-key', { method: 'POST', headers: headers() });
+      await loadOverview();
+    };
+
+    window.setPlan = async (id, plan) => {
+      await fetch(`/api/admin/users/${id}/plan`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ plan })
+      });
+      await loadOverview();
+    };
+
+    window.resetScans = async (id) => {
+      await fetch(`/api/admin/users/${id}/reset-scans`, { method: 'POST', headers: headers() });
+      await loadOverview();
+    };
+
+    if (adminSecret) loadOverview();
+  </script>
+</body>
+</html>

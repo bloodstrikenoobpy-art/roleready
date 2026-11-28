@@ -14,10 +14,14 @@ import {
   generateLicenseKey,
   getUserByToken,
   incrementUserScans,
+  listAllUsers,
   listJobs,
+  listLicenses,
   listUserAnalyses,
   loginUser,
+  resetUserScans,
   saveAnalysis,
+  setUserPlan,
   updateJobStatus
 } from './store.js';
 
@@ -120,10 +124,56 @@ app.post('/api/activate', (req, res) => {
   }
 });
 
-app.post('/api/admin/generate-key', (req, res) => {
+function requireAdmin(req, res) {
   const secret = req.headers['x-admin-secret'] || req.body?.adminSecret;
-  if (secret !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  if (secret !== ADMIN_SECRET) {
+    res.status(403).json({ error: 'Invalid admin secret' });
+    return false;
+  }
+  return true;
+}
+
+app.post('/api/admin/generate-key', (req, res) => {
+  if (!requireAdmin(req, res)) return;
   return res.json({ licenseKey: generateLicenseKey(req.body?.planType || 'pro') });
+});
+
+app.get('/api/admin/overview', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const users = listAllUsers();
+  const licenses = listLicenses();
+  return res.json({
+    stats: {
+      totalUsers: users.length,
+      proUsers: users.filter((u) => u.plan === 'pro').length,
+      freeUsers: users.filter((u) => u.plan === 'free').length,
+      totalLicenses: licenses.length
+    },
+    users,
+    licenses
+  });
+});
+
+app.post('/api/admin/users/:id/plan', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    return res.json({ user: setUserPlan(req.params.id, req.body?.plan) });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/users/:id/reset-scans', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  try {
+    return res.json({ user: resetUserScans(req.params.id) });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/admin', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'admin.html'));
 });
 
 app.get('/api/analyses', (req, res) => {

@@ -193,3 +193,30 @@ function sanitizeUser(user) {
     createdAt: user.createdAt
   };
 }
+
+export function listAllUsers() {
+  return readDb().users.map(sanitizeUser);
+}
+
+export function listLicenses() {
+  return readDb().licenses;
+}
+
+export function setUserPlan(userId, plan) {
+  if (!['free', 'pro'].includes(plan)) throw new Error('Plan must be free or pro.');
+  const db = readDb();
+  const user = db.users.find((u) => u.id === userId);
+  if (!user) throw new Error('User not found.');
+  user.plan = plan;
+  writeDb(db);
+  return sanitizeUser(user);
+}
+
+export function resetUserScans(userId) {
+  const db = readDb();
+  const user = db.users.find((u) => u.id === userId);
+  if (!user) throw new Error('User not found.');
+  user.scansUsed = 0;
+  writeDb(db);
+  return sanitizeUser(user);
+}
