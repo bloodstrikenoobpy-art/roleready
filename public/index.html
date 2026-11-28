@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoleReady — Resume Match &amp; Interview Copilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .bg-grid {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @media print {
+      header, #hero, #workspaceHeader, #analyzeForm, #pricing, #faq, footer, #proLockedBanner { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFA] text-zinc-900 min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+  <!-- Minimalist Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-zinc-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <path d="M14 2L25 8.5V19.5L14 26L3 19.5V8.5L14 2Z" fill="#09090B"/>
+          <path d="M9.5 16.5L14 9.5L18.5 16.5H15.2V20.5H12.8V16.5H9.5Z" fill="#3B82F6"/>
+          <circle cx="14" cy="6.2" r="1.4" fill="#FFFFFF"/>
+        </svg>
+        <span class="font-semibold text-[15px] tracking-tight text-zinc-950">RoleReady</span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-6 text-[13px] font-medium text-zinc-500">
+        <a href="#analyzer" class="hover:text-zinc-950 transition">Workspace</a>
+        <a href="#pricing" class="hover:text-zinc-950 transition">Pricing</a>
+        <a href="#faq" class="hover:text-zinc-950 transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span id="planBadge" class="hidden text-xs px-2.5 py-1 rounded-full font-medium"></span>
+        <button id="openAuthBtn" class="px-3 py-1.5 rounded-lg text-[13px] font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 transition cursor-pointer">
+          Sign in
+        </button>
+        <button id="openUpgradeBtn" class="px-3.5 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-[13px] font-medium transition cursor-pointer">
+          Get Pro
+        </button>
+        <button id="logoutBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 cursor-pointer">
+          Log out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Centered Minimalist Hero -->
+  <section id="hero" class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-grid opacity-55 [mask-image:radial-gradient(ellipse_at_top,black_45%,transparent_85%)] pointer-events-none"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-14 pb-10 text-center space-y-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 shadow-2xs text-xs font-medium text-zinc-600">
+        <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
+        All-in-One Job Search Copilot
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.03em] text-zinc-950 leading-[1.06]">
+        Match your resume. Land the interview.
+      </h1>
+
+      <p class="text-base sm:text-[17px] text-zinc-500 max-w-xl mx-auto leading-relaxed">
+        ATS keyword matching, bullet rewriting, recruiter outreach, interview prep, and job tracking in one workspace.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <a href="#analyzer" class="px-5 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-sm shadow-sm transition">
+          Open Workspace Free
+        </a>
+        <button type="button" onclick="loadSampleAndScroll()" class="px-5 py-2.5 rounded-lg bg-white hover:bg-zinc-50 text-zinc-700 font-medium text-sm border border-zinc-200 shadow-2xs transition cursor-pointer">
+          Try Sample Match
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Centered Multi-Tool App Window -->
+  <main id="analyzer" class="relative max-w-5xl mx-auto px-4 sm:px-6 pb-20 space-y-8">
+    <div id="historyBar" class="hidden bg-white border border-zinc-200 rounded-xl p-4 space-y-2.5 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-zinc-700 uppercase tracking-wider">Saved Scans</span>
+        <span class="text-xs text-zinc-400">Click to reload</span>
+      </div>
+      <div id="historyItems" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <div class="bg-white border border-zinc-200/90 rounded-2xl shadow-xl shadow-zinc-200/50 overflow-hidden">
+      <!-- App Window Header + Tool Tabs -->
+      <div id="workspaceHeader" class="border-b border-zinc-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/70">
+        <div class="flex items-center gap-1.5 overflow-x-auto">
+          <button type="button" data-tool="matcher" class="tool-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-950 text-white cursor-pointer">
+            ATS Matcher
+          </button>
+          <button type="button" data-tool="bullets" class="tool-tab px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 cursor-pointer">
+            Bullet Rewriter
+          </button>
+          <button type="button" data-tool="outreach" class="tool-tab px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 cursor-pointer">
+            Outreach Hub
+          </button>
+          <button type="button" data-tool="tracker" class="tool-tab px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 cursor-pointer">
+            Job Tracker
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="px-2.5 py-1 rounded-md bg-white hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 transition cursor-pointer">
+            Upload .TXT / .MD
+            <input id="resumeFileInput" type="file" accept=".txt,.md,.pdf" class="hidden" />
+          </label>
+          <button type="button" onclick="fillSampleData()" class="px-2.5 py-1 rounded-md bg-white hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 transition cursor-pointer">
+            Load sample
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: ATS Matcher -->
+      <div id="panel-matcher" class="tool-panel">
+        <form id="analyzeForm" class="p-6 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div class="sm:col-span-2">
+              <label for="roleTitle" class="block text-xs font-medium text-zinc-600 mb-1.5">Target Role</label>
+              <input id="roleTitle" type="text" placeholder="e.g. Frontend Developer, Product Designer" class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600" />
+            </div>
+            <div id="uploadStatus" class="text-xs text-zinc-500 pb-2"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="resumeText" class="block text-xs font-medium text-zinc-600 mb-1.5">Your Resume</label>
+              <textarea id="resumeText" rows="8" required placeholder="Paste your resume text..." class="w-full p-3.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"></textarea>
+            </div>
+            <div>
+              <label for="jobText" class="block text-xs font-medium text-zinc-600 mb-1.5">Job Description</label>
+              <textarea id="jobText" rows="8" required placeholder="Paste the job posting..." class="w-full p-3.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <p id="errorBox" class="hidden text-sm text-rose-600 font-medium"></p>
+            <button id="submitBtn" type="submit" class="sm:ml-auto px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm shadow-2xs transition cursor-pointer disabled:opacity-50">
+              Run Free Match Check
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: Bullet Rewriter -->
+      <div id="panel-bullets" class="tool-panel hidden p-6 space-y-5">
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-950">Resume Bullet-Point Quantifier</h3>
+          <p class="text-xs text-zinc-500 mt-0.5">Turn a plain duty into metric-driven achievement bullets. Free: 1 variation • Pro: all 3.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="rawBulletInput" type="text" placeholder="e.g. Managed customer support tickets and helped users" class="sm:col-span-3 px-3.5 py-2.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+          <select id="bulletFocusSelect" class="px-3 py-2.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm">
+            <option value="efficiency">Focus: Efficiency</option>
+            <option value="growth">Focus: Growth</option>
+            <option value="leadership">Focus: Leadership</option>
+          </select>
+        </div>
+        <button type="button" onclick="runBulletRewriter()" class="px-5 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-medium cursor-pointer">
+          Rewrite Bullet
+        </button>
+        <div id="bulletToolOutput" class="hidden space-y-2.5"></div>
+      </div>
+
+      <!-- TAB 3: Outreach Hub -->
+      <div id="panel-outreach" class="tool-panel hidden p-6 space-y-5">
+        <div>
+          <h3 class="text-sm font-semibold text-zinc-950">Hiring Manager Outreach Generator</h3>
+          <p class="text-xs text-zinc-500 mt-0.5">Generate ready-to-send messages. Free: LinkedIn Connect • Pro: Cold Email, Follow-Up &amp; Thank-You.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="outCompany" type="text" placeholder="Company (e.g. Stripe)" class="px-3.5 py-2.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+          <input id="outRole" type="text" placeholder="Role (e.g. Frontend Dev)" class="px-3.5 py-2.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+          <input id="outSkill" type="text" placeholder="Top Skill (e.g. React)" class="px-3.5 py-2.5 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+        </div>
+        <button type="button" onclick="runOutreachPack()" class="px-5 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-medium cursor-pointer">
+          Generate Outreach Kit
+        </button>
+        <div id="outreachToolOutput" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- TAB 4: Job Tracker -->
+      <div id="panel-tracker" class="tool-panel hidden p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-950">Job Application Pipeline</h3>
+            <p class="text-xs text-zinc-500 mt-0.5">Track every application from Wishlist to Offer. Free: up to 5 jobs • Pro: Unlimited.</p>
+          </div>
+        </div>
+        <form id="trackerForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="trkCompany" type="text" required placeholder="Company" class="px-3 py-2 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+          <input id="trkRole" type="text" required placeholder="Role" class="px-3 py-2 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+          <input id="trkSalary" type="text" placeholder="Salary (e.g. $95k)" class="px-3 py-2 rounded-lg bg-zinc-50/60 border border-zinc-200 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-medium cursor-pointer">
+            + Add Job
+          </button>
+        </form>
+        <p id="trackerMsg" class="hidden text-xs font-medium text-rose-600"></p>
+        <div id="trackerList" class="space-y-2 text-xs text-zinc-500">
+          Sign in to save and track your job applications.
+        </div>
+      </div>
+    </div>
+
+    <!-- ATS Matcher Results -->
+    <div id="results" class="hidden space-y-6">
+      <div class="bg-white border border-zinc-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+        <div>
+          <span id="resGrade" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+          <h3 id="resRole" class="text-2xl font-semibold text-zinc-950 mt-2"></h3>
+          <p id="resWords" class="text-xs text-zinc-500 mt-1"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-medium cursor-pointer">
+            Print / Save PDF
+          </button>
+          <div class="text-right pl-2">
+            <div class="text-xs font-medium text-zinc-500">ATS Score</div>
+            <div id="resScore" class="font-mono text-4xl font-semibold text-zinc-950"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-3">
+          <h3 class="text-sm font-semibold text-zinc-950">5-Point Health &amp; Cliché Audit</h3>
+          <div id="checksList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-5">
+          <div>
+            <h3 class="text-sm font-semibold text-zinc-950 mb-2">Matched Keywords</h3>
+            <div id="matchedTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="pt-3 border-t border-zinc-100">
+            <h3 class="text-sm font-semibold text-zinc-950 mb-2">Missing Keywords (Add if true)</h3>
+            <div id="missingTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-zinc-950">5 Likely Interview Questions</h3>
+          <span class="text-xs text-zinc-500">Q1 sample free • Q2–Q5 in Pro</span>
+        </div>
+        <div id="interviewList" class="space-y-3"></div>
+      </div>
+
+      <div id="proLockedBanner" class="hidden bg-zinc-950 text-white rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-1.5 max-w-xl">
+          <span class="text-xs font-mono uppercase tracking-wider text-blue-400">RoleReady Pro</span>
+          <h3 class="text-xl font-semibold">Unlock bullet rewrites, cover letter, 30-60-90 day plan &amp; salary script</h3>
+          <p class="text-sm text-zinc-400">
+            Get the complete application kit plus unlimited scans, outreach templates, and job tracking.
+          </p>
+        </div>
+        <button onclick="openUpgradeModal()" class="px-5 py-3 rounded-lg bg-white hover:bg-zinc-100 text-zinc-950 font-semibold text-sm shrink-0 transition cursor-pointer">
+          Unlock Pro — $29/mo or $39 Pass
+        </button>
+      </div>
+
+      <div id="proContent" class="hidden space-y-6">
+        <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-3">
+          <h3 class="text-sm font-semibold text-zinc-950">Tailored Bullet-Point Rewrites</h3>
+          <ul id="bulletsList" class="space-y-2 text-sm text-zinc-700 list-disc pl-5"></ul>
+        </div>
+
+        <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-3">
+          <h3 class="text-sm font-semibold text-zinc-950">30-60-90 Day Interview Plan</h3>
+          <div id="plan306090Box" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-zinc-950">Tailored Cover Letter</h3>
+              <button onclick="copyEl('coverLetterBox', this)" class="text-xs px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium cursor-pointer">Copy</button>
+            </div>
+            <textarea id="coverLetterBox" rows="9" readonly class="w-full p-3.5 rounded-lg bg-zinc-50 border border-zinc-200 text-xs font-mono text-zinc-800"></textarea>
+          </div>
+
+          <div class="bg-white border border-zinc-200 rounded-2xl p-6 space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-sm font-semibold text-zinc-950">Recruiter LinkedIn DM</h3>
+                <button onclick="copyEl('dmBox', this)" class="text-xs px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium cursor-pointer">Copy</button>
+              </div>
+              <textarea id="dmBox" rows="3" readonly class="w-full p-3 rounded-lg bg-zinc-50 border border-zinc-200 text-xs font-mono text-zinc-800"></textarea>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-sm font-semibold text-zinc-950">Salary Negotiation Script</h3>
+                <button onclick="copyEl('salaryBox', this)" class="text-xs px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-medium cursor-pointer">Copy</button>
+              </div>
+              <textarea id="salaryBox" rows="4" readonly class="w-full p-3 rounded-lg bg-zinc-50 border border-zinc-200 text-xs font-mono text-zinc-800"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimalist Pricing -->
+  <section id="pricing" class="border-t border-zinc-200 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-10">
+      <div class="text-center max-w-lg mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-semibold text-zinc-950 tracking-tight">Simple pricing</h2>
+        <p class="text-sm text-zinc-500 mt-2">Start free. Upgrade for the complete job-landing toolkit.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="border border-zinc-200 rounded-2xl p-6 space-y-4 bg-[#FAFAFA]">
+          <div class="text-sm font-semibold text-zinc-950">Free</div>
+          <div class="font-mono text-3xl font-semibold text-zinc-950">$0</div>
+          <p class="text-xs text-zinc-500">Test your resume against any role.</p>
+          <ul class="text-sm text-zinc-700 space-y-2.5 pt-2">
+            <li>• 3 ATS resume scans</li>
+            <li>• Track up to 5 job applications</li>
+            <li>• 1 bullet rewrite &amp; LinkedIn connect</li>
+            <li>• 5 interview questions + 1 answer</li>
+          </ul>
+        </div>
+
+        <div class="border-2 border-zinc-950 rounded-2xl p-6 space-y-4 bg-white shadow-lg shadow-zinc-200/60">
+          <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Most Popular</span>
+          <div class="text-sm font-semibold text-zinc-950">Pro Monthly</div>
+          <div class="font-mono text-3xl font-semibold text-zinc-950">$29<span class="text-xs font-sans text-zinc-500 font-normal">/mo</span></div>
+          <p class="text-xs text-zinc-500">Everything you need to land offers faster.</p>
+          <ul class="text-sm text-zinc-700 space-y-2.5 pt-2">
+            <li>• Unlimited ATS scans &amp; Job Tracker</li>
+            <li>• 30-60-90 day interview plans</li>
+            <li>• Full Bullet Rewriter &amp; Cover Letters</li>
+            <li>• 4-part Outreach Hub &amp; Salary Script</li>
+          </ul>
+          <button onclick="openUpgradeModal()" class="w-full mt-2 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-sm transition cursor-pointer">
+            Get Pro Access
+          </button>
+        </div>
+
+        <div class="border border-zinc-200 rounded-2xl p-6 space-y-4 bg-[#FAFAFA]">
+          <div class="text-sm font-semibold text-zinc-950">Job-Hunt Pass</div>
+          <div class="font-mono text-3xl font-semibold text-zinc-950">$39<span class="text-xs font-sans text-zinc-500 font-normal"> once</span></div>
+          <p class="text-xs text-zinc-500">Pay once, no recurring billing.</p>
+          <ul class="text-sm text-zinc-700 space-y-2.5 pt-2">
+            <li>• Full Pro access until you’re hired</li>
+            <li>• Instant license key activation</li>
+            <li>• All future updates included</li>
+          </ul>
+          <button onclick="openUpgradeModal()" class="w-full mt-2 py-2.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-900 border border-zinc-300 font-medium text-sm transition cursor-pointer">
+            Activate Pass
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="border-t border-zinc-200 bg-[#FAFAFA]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-8">
+      <h2 class="text-xl font-semibold text-zinc-950 tracking-tight text-center">Questions &amp; Answers</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white border border-zinc-200 rounded-xl p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-zinc-950">Does it invent fake skills?</h3>
+          <p class="text-xs text-zinc-600 leading-relaxed">No. Missing keywords are flagged as suggestions only—you should only add skills you genuinely have.</p>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-zinc-950">What files are supported?</h3>
+          <p class="text-xs text-zinc-600 leading-relaxed">Upload `.txt` or `.md` files directly, or paste your resume text from any PDF or Word doc.</p>
+        </div>
+        <div class="bg-white border border-zinc-200 rounded-xl p-5 space-y-1.5">
+          <h3 class="text-sm font-semibold text-zinc-950">How does the Job-Hunt Pass work?</h3>
+          <p class="text-xs text-zinc-600 leading-relaxed">Pay $39 once, enter your license key, and unlock all Pro tools with zero monthly subscription.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-zinc-200 bg-white py-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+      <span>© 2026 RoleReady</span>
+      <span>support@roleready.app</span>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-zinc-950/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-zinc-950">Sign in or create account</h3>
+        <button onclick="closeModals()" class="text-zinc-400 hover:text-zinc-700 text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3">
+        <input id="authEmail" type="email" placeholder="Email address" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-zinc-300 text-sm" />
+        <input id="authPassword" type="password" placeholder="Password (min 6 characters)" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-zinc-300 text-sm" />
+      </div>
+      <p id="authError" class="hidden text-xs text-rose-600 font-medium"></p>
+      <div class="flex gap-2.5">
+        <button onclick="submitAuth('login')" class="flex-1 py-2.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-800 text-xs font-semibold cursor-pointer">Sign In</button>
+        <button onclick="submitAuth('signup')" class="flex-1 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer">Create Free Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade / License Modal -->
+  <div id="upgradeModal" class="hidden fixed inset-0 bg-zinc-950/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border border-zinc-200 rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-zinc-950">Unlock RoleReady Pro</h3>
+        <button onclick="closeModals()" class="text-zinc-400 hover:text-zinc-700 text-sm cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-zinc-600 leading-relaxed">
+        1. Complete checkout ($29/mo or $39 Job-Hunt Pass) to receive your Pro License Key.<br/>
+        2. Sign in to your free account and enter your key below to unlock immediately.
+      </p>
+      <a id="checkoutLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-xs">
+        Go to Checkout ↗
+      </a>
+      <input id="licenseInput" type="text" placeholder="RR-A1B2C3-D4E5F6" class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 border border-zinc-300 text-sm font-mono uppercase" />
+      <p id="upgradeMsg" class="hidden text-xs font-medium"></p>
+      <button onclick="activateLicense()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs cursor-pointer">
+        Activate Pro License
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let authToken = localStorage.getItem('rr_token') || '';
+    let currentUser = null;
+    let savedHistory = [];
+
+    function authHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (authToken) h['Authorization'] = `Bearer ${authToken}`;
+      return h;
+    }
+
+    // Tool Tabs
+    document.querySelectorAll('.tool-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tool;
+        document.querySelectorAll('.tool-tab').forEach((b) => {
+          b.className = b.dataset.tool === target
+            ? 'tool-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-950 text-white cursor-pointer'
+            : 'tool-tab px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 hover:bg-zinc-200/60 cursor-pointer';
+        });
+        document.querySelectorAll('.tool-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`panel-${target}`).classList.remove('hidden');
+      });
+    });
+
+    function updateHeader() {
+      const badge = document.getElementById('planBadge');
+      const authBtn = document.getElementById('openAuthBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const upgradeBtn = document.getElementById('openUpgradeBtn');
+
+      if (currentUser) {
+        badge.classList.remove('hidden');
+        badge.textContent = currentUser.plan === 'pro'
+          ? `PRO • ${currentUser.email}`
+          : `FREE (${currentUser.scansUsed}/3) • ${currentUser.email}`;
+        badge.className = currentUser.plan === 'pro'
+          ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium'
+          : 'text-xs px-2.5 py-1 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200 font-medium';
+        authBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        upgradeBtn.classList.toggle('hidden', currentUser.plan === 'pro');
+      } else {
+        badge.classList.add('hidden');
+        authBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        upgradeBtn.classList.remove('hidden');
+      }
+    }
+
+    async function loadConfig() {
+      const res = await fetch('/api/config');
+      const data = await res.json();
+      if (data.checkoutUrl) {
+        const link = document.getElementById('checkoutLink');
+        link.href = data.checkoutUrl;
+        link.classList.remove('hidden');
+      }
+    }
+
+    async function loadHistory() {
+      const bar = document.getElementById('historyBar');
+      if (!authToken) {
+        bar.classList.add('hidden');
+        return;
+      }
+      const res = await fetch('/api/analyses', { headers: authHeaders() });
+      const data = await res.json();
+      savedHistory = data.analyses || [];
+      if (!savedHistory.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('historyItems').innerHTML = savedHistory
+        .slice(0, 8)
+        .map(
+          (a, i) => `
+          <button type="button" onclick="renderAnalysis(savedHistory[${i}])" class="px-3 py-1.5 rounded-lg bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs font-medium text-zinc-700 cursor-pointer">
+            ${a.roleTitle} <span class="font-mono text-blue-600 ml-1">${a.score}%</span>
+          </button>`
+        )
+        .join('');
+    }
+
+    async function loadTracker() {
+      const list = document.getElementById('trackerList');
+      if (!authToken) {
+        list.innerHTML = '<p class="text-xs text-zinc-500">Sign in to save and track your job applications.</p>';
+        return;
+      }
+      const res = await fetch('/api/tracker', { headers: authHeaders() });
+      const data = await res.json();
+      const jobs = data.jobs || [];
+      if (!jobs.length) {
+        list.innerHTML = '<p class="text-xs text-zinc-500">No tracked jobs yet. Add your first target above.</p>';
+        return;
+      }
+      list.innerHTML = jobs
+        .map(
+          (j) => `
+          <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="font-semibold text-zinc-900 text-sm">${j.role}</span>
+              <span class="text-zinc-500 text-xs ml-2">at ${j.company} ${j.salary ? `• ${j.salary}` : ''}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select onchange="updateJob('${j.id}', this.value)" class="px-2.5 py-1 rounded-md bg-white border border-zinc-300 text-xs">
+                ${['Wishlist', 'Applied', 'Interviewing', 'Offer'].map((s) => `<option ${j.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <button onclick="removeJob('${j.id}')" class="text-xs text-zinc-400 hover:text-rose-600 px-1.5 cursor-pointer">✕</button>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    window.updateJob = async (id, status) => {
+      await fetch(`/api/tracker/${id}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ status })
+      });
+    };
+
+    window.removeJob = async (id) => {
+      await fetch(`/api/tracker/${id}`, { method: 'DELETE', headers: authHeaders() });
+      await loadTracker();
+    };
+
+    document.getElementById('trackerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('trackerMsg');
+      msg.classList.add('hidden');
+      const res = await fetch('/api/tracker', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          company: document.getElementById('trkCompany').value,
+          role: document.getElementById('trkRole').value,
+          salary: document.getElementById('trkSalary').value
+        })
+      });
+      const data = await res.json();
+      if (res.status === 402 || data.paywall) {
+        window.openUpgradeModal();
+      }
+      if (!res.ok) {
+        msg.textContent = data.error || 'Could not add job.';
+        msg.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('trackerForm').reset();
+      await loadTracker();
+    });
+
+    window.runBulletRewriter = async () => {
+      const out = document.getElementById('bulletToolOutput');
+      const res = await fetch('/api/tools/rewrite-bullet', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          bullet: document.getElementById('rawBulletInput').value,
+          focus: document.getElementById('bulletFocusSelect').value
+        })
+      });
+      const data = await res.json();
+      out.classList.remove('hidden');
+      if (!res.ok) {
+        out.innerHTML = `<p class="text-xs text-rose-600">${data.error}</p>`;
+        return;
+      }
+      out.innerHTML =
+        data.bullets
+          .map((b) => `<div class="p-3 rounded-lg bg-zinc-50 border border-zinc-200 text-xs text-zinc-800">${b}</div>`)
+          .join('') +
+        (data.proLocked
+          ? `<button onclick="openUpgradeModal()" class="text-xs font-medium text-blue-600 hover:underline cursor-pointer">Unlock 2 more quantified variations with Pro →</button>`
+          : '');
+    };
+
+    window.runOutreachPack = async () => {
+      const out = document.getElementById('outreachToolOutput');
+      const res = await fetch('/api/tools/outreach', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          company: document.getElementById('outCompany').value,
+          role: document.getElementById('outRole').value,
+          skill: document.getElementById('outSkill').value
+        })
+      });
+      const data = await res.json();
+      const p = data.pack;
+      out.classList.remove('hidden');
+      out.innerHTML = `
+        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+          <div class="text-xs font-semibold text-zinc-900">LinkedIn Connection Note (Free)</div>
+          <p class="text-xs font-mono text-zinc-700 whitespace-pre-wrap">${p.linkedinConnect}</p>
+        </div>
+        ${
+          data.proLocked
+            ? `<div class="p-4 rounded-xl bg-zinc-950 text-white flex flex-col justify-between space-y-3">
+                 <div>
+                   <div class="text-xs font-semibold text-blue-400">PRO TEMPLATES LOCKED</div>
+                   <p class="text-xs text-zinc-300 mt-1">Unlock Hiring Manager Cold Email, 5-Day Follow-Up, and Interview Thank-You templates.</p>
+                 </div>
+                 <button onclick="openUpgradeModal()" class="px-4 py-2 rounded-lg bg-white text-zinc-950 text-xs font-semibold w-fit cursor-pointer">Unlock Pro</button>
+               </div>`
+            : `<div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+                 <div class="text-xs font-semibold text-zinc-900">Hiring Manager Cold Email</div>
+                 <p class="text-xs font-mono text-zinc-700 whitespace-pre-wrap">${p.hiringManagerEmail}</p>
+               </div>
+               <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+                 <div class="text-xs font-semibold text-zinc-900">5-Day Follow-Up</div>
+                 <p class="text-xs font-mono text-zinc-700 whitespace-pre-wrap">${p.followUp5Days}</p>
+               </div>
+               <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+                 <div class="text-xs font-semibold text-zinc-900">Post-Interview Thank You</div>
+                 <p class="text-xs font-mono text-zinc-700 whitespace-pre-wrap">${p.thankYouEmail}</p>
+               </div>`
+        }`;
+    };
+
+    async function loadMe() {
+      if (!authToken) {
+        updateHeader();
+        await loadTracker();
+        return;
+      }
+      const res = await fetch('/api/auth/me', { headers: authHeaders() });
+      const data = await res.json();
+      currentUser = data.user || null;
+      if (!currentUser) {
+        authToken = '';
+        localStorage.removeItem('rr_token');
+      }
+      updateHeader();
+      await loadHistory();
+      await loadTracker();
+    }
+
+    document.getElementById('resumeFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('uploadStatus');
+      status.textContent = `Reading ${file.name}...`;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = String(reader.result).split(',')[1];
+        const res = await fetch('/api/parse-resume', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fileName: file.name, fileBase64: base64 })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          status.textContent = data.error || 'Could not read file.';
+          return;
+        }
+        document.getElementById('resumeText').value = data.text;
+        status.textContent = `Loaded ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.fillSampleData = () => {
+      document.getElementById('roleTitle').value = 'Frontend Developer';
+      document.getElementById('resumeText').value =
+        'Alex Rivera — alex@example.com | https://linkedin.com/in/alexrivera\nFrontend Developer with 3 years of experience building responsive web applications.\n- Built customer analytics dashboards in React and TypeScript, improving load time by 35%.\n- Collaborated with designers to implement reusable UI components using Tailwind CSS.\n- Integrated REST APIs and reduced frontend bug reports by 25%.';
+      document.getElementById('jobText').value =
+        'We are hiring a Frontend Developer to build fast, accessible web products.\nRequirements:\n- Strong proficiency in React, TypeScript, and Tailwind CSS.\n- Experience with REST APIs, automated testing, and performance optimization.\n- Ability to collaborate with product managers and design systems teams in a remote environment.';
+    };
+
+    window.loadSampleAndScroll = () => {
+      window.fillSampleData();
+      document.getElementById('analyzer').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.openUpgradeModal = () => {
+      document.getElementById('upgradeModal').classList.remove('hidden');
+    };
+    document.getElementById('openUpgradeBtn').addEventListener('click', window.openUpgradeModal);
+    document.getElementById('openAuthBtn').addEventListener('click', () => {
+      document.getElementById('authModal').classList.remove('hidden');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      authToken = '';
+      currentUser = null;
+      localStorage.removeItem('rr_token');
+      updateHeader();
+      loadHistory();
+      loadTracker();
+    });
+
+    window.closeModals = () => {
+      document.getElementById('authModal').classList.add('hidden');
+      document.getElementById('upgradeModal').classList.add('hidden');
+    };
+
+    window.submitAuth = async (mode) => {
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+      const res = await fetch(`/api/auth/${mode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('authEmail').value,
+          password: document.getElementById('authPassword').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Authentication failed';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      authToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem('rr_token', authToken);
+      updateHeader();
+      await loadHistory();
+      await loadTracker();
+      window.closeModals();
+    };
+
+    window.activateLicense = async () => {
+      const msg = document.getElementById('upgradeMsg');
+      msg.classList.remove('hidden');
+      if (!authToken) {
+        msg.className = 'text-xs text-rose-600 font-medium';
+        msg.textContent = 'Please sign in or create a free account first.';
+        return;
+      }
+      const res = await fetch('/api/activate', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ licenseKey: document.getElementById('licenseInput').value })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        msg.className = 'text-xs text-rose-600 font-medium';
+        msg.textContent = data.error || 'Activation failed';
+        return;
+      }
+      currentUser = data.user;
+      updateHeader();
+      await loadHistory();
+      msg.className = 'text-xs text-emerald-700 font-medium';
+      msg.textContent = 'Pro unlocked! Re-run your analysis to view all Pro tools.';
+      setTimeout(window.closeModals, 1200);
+    };
+
+    window.copyEl = async (id, btn) => {
+      await navigator.clipboard.writeText(document.getElementById(id).value);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = prev), 1400);
+    };
+
+    window.renderAnalysis = (a) => {
+      document.getElementById('results').classList.remove('hidden');
+      document.getElementById('resGrade').textContent = a.grade;
+      document.getElementById('resRole').textContent = a.roleTitle;
+      document.getElementById('resWords').textContent = `Resume length: ${a.wordCount} words`;
+      document.getElementById('resScore').textContent = `${a.score}%`;
+
+      document.getElementById('checksList').innerHTML = a.checks
+        .map(
+          (c) => `
+          <div class="p-3 rounded-xl border ${c.passed ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}">
+            <div class="text-xs font-semibold ${c.passed ? 'text-emerald-800' : 'text-rose-800'}">${c.passed ? 'PASS' : 'FIX'} • ${c.label}</div>
+            <p class="text-xs text-zinc-600 mt-1">${c.detail}</p>
+          </div>`
+        )
+        .join('');
+
+      document.getElementById('matchedTags').innerHTML =
+        a.matchedKeywords.map((k) => `<span class="text-xs px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">${k}</span>`).join('') ||
+        '<span class="text-xs text-zinc-400">None yet</span>';
+
+      document.getElementById('missingTags').innerHTML =
+        a.missingKeywords.map((k) => `<span class="text-xs px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-medium">${k}</span>`).join('') ||
+        '<span class="text-xs text-zinc-400">Great keyword coverage!</span>';
+
+      document.getElementById('interviewList').innerHTML = a.interviewQuestions
+        .map(
+          (q, idx) => `
+          <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1.5">
+            <div class="text-xs font-semibold text-zinc-900">${idx + 1}. ${q.question}</div>
+            <p class="text-xs text-zinc-600">${q.tip}</p>
+            ${
+              q.sampleAnswer
+                ? `<p class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 mt-1"><strong>Sample Answer:</strong> ${q.sampleAnswer}</p>`
+                : `<button onclick="openUpgradeModal()" class="text-xs font-medium text-blue-600 hover:underline cursor-pointer pt-1">Unlock sample winning answer with Pro →</button>`
+            }
+          </div>`
+        )
+        .join('');
+
+      const lockedBanner = document.getElementById('proLockedBanner');
+      const proContent = document.getElementById('proContent');
+
+      if (a.proLocked) {
+        lockedBanner.classList.remove('hidden');
+        proContent.classList.add('hidden');
+      } else {
+        lockedBanner.classList.add('hidden');
+        proContent.classList.remove('hidden');
+        document.getElementById('bulletsList').innerHTML = a.bulletRewrites.map((b) => `<li>${b}</li>`).join('');
+        document.getElementById('coverLetterBox').value = a.coverLetter || '';
+        document.getElementById('dmBox').value = a.recruiterOutreach?.linkedinDm || '';
+        document.getElementById('salaryBox').value = a.salaryScript || '';
+        if (a.plan306090) {
+          document.getElementById('plan306090Box').innerHTML = `
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200"><div class="font-semibold text-zinc-900 mb-1">First 30 Days</div><p class="text-zinc-600">${a.plan306090.day30}</p></div>
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200"><div class="font-semibold text-zinc-900 mb-1">Days 31–60</div><p class="text-zinc-600">${a.plan306090.day60}</p></div>
+            <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200"><div class="font-semibold text-zinc-900 mb-1">Days 61–90</div><p class="text-zinc-600">${a.plan306090.day90}</p></div>`;
+        }
+      }
+    };
+
+    document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorBox = document.getElementById('errorBox');
+      const btn = document.getElementById('submitBtn');
+      errorBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing...';
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({
+            roleTitle: document.getElementById('roleTitle').value,
+            resumeText: document.getElementById('resumeText').value,
+            jobText: document.getElementById('jobText').value
+          })
+        });
+        const data = await res.json();
+        if (res.status === 402 || data.paywall) {
+          window.openUpgradeModal();
+          throw new Error(data.error);
+        }
+        if (!res.ok) throw new Error(data.error || 'Analysis failed');
+
+        if (data.user) {
+          currentUser = data.user;
+          updateHeader();
+        }
+        window.renderAnalysis(data.analysis);
+        await loadHistory();
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Free Match Check';
+      }
+    });
+
+    loadConfig();
+    loadMe();
+  </script>
+</body>
+</html>

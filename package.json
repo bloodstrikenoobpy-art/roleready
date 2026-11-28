@@ -1,0 +1,14 @@
+{
+  "name": "roleready",
+  "version": "0.2.0",
+  "description": "ATS Resume Matcher, Cover Letter & Interview Prep SaaS",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

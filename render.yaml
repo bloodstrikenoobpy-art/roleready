@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: roleready
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: CHECKOUT_URL
+        value: ""
