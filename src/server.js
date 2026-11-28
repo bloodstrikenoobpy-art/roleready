@@ -33,7 +33,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'change-me-founder-secret';
 const CHECKOUT_URL = process.env.CHECKOUT_URL || '';
-const DISCORD_CONTACT = process.env.DISCORD_CONTACT || 'DM the founder on Discord';
+const DISCORD_CONTACT = process.env.DISCORD_CONTACT || 'mossycrate';
 const FREE_SCAN_LIMIT = 3;
 const FREE_TRACKER_LIMIT = 5;
 

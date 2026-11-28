@@ -569,23 +569,40 @@
 
   <!-- Upgrade / License Modal -->
   <div id="upgradeModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-white/15 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+    <div class="bg-zinc-900 border border-white/15 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5">
       <div class="flex items-center justify-between">
-        <h3 class="font-semibold text-white">Unlock RoleReady Pro</h3>
+        <h3 class="font-semibold text-white">Get RoleReady Pro</h3>
         <button onclick="closeModals()" class="text-zinc-400 hover:text-white text-sm cursor-pointer">✕</button>
       </div>
-      <p class="text-xs text-zinc-300 leading-relaxed">
-        1. <span id="discordPrompt" class="font-semibold text-white">DM the founder on Discord</span> with your plan (<strong>$29/mo</strong> or <strong>$39 Job-Hunt Pass</strong>) to pay and receive your Pro Key.<br/>
-        2. Sign in with your Gmail account and paste your key below to unlock immediately.
-      </p>
-      <a id="checkoutLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs">
-        Go to Checkout ↗
-      </a>
-      <input id="licenseInput" type="text" placeholder="RR-A1B2C3-D4E5F6" class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-white font-mono uppercase placeholder:text-zinc-500" />
-      <p id="upgradeMsg" class="hidden text-xs font-medium"></p>
-      <button onclick="activateLicense()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs cursor-pointer">
-        Activate Pro License
-      </button>
+
+      <!-- Step 1: Where to Buy -->
+      <div class="rounded-xl bg-zinc-950 border border-white/10 p-4 space-y-3">
+        <div class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Step 1 — Buy Pro Code on Discord</div>
+        <p class="text-xs text-zinc-300 leading-relaxed">
+          Message <strong id="discordHandleText" class="text-white font-mono">@mossycrate</strong> on Discord with your <strong>Gmail</strong> and plan (<strong>$29/mo</strong> or <strong>$39 Job-Hunt Pass</strong>). Pay via Wise, Payoneer, or USDT to receive your instant Pro Code.
+        </p>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyDiscord()" id="copyDiscordBtn" class="flex-1 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-medium cursor-pointer">
+            Copy @mossycrate
+          </button>
+          <a href="https://discord.com/app" target="_blank" class="flex-1 text-center py-2 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-semibold">
+            Open Discord ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Step 2: Activate Code -->
+      <div class="space-y-2.5">
+        <div class="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Step 2 — Paste Your Pro Code</div>
+        <a id="checkoutLink" href="#" target="_blank" class="hidden block w-full text-center py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs">
+          Go to Checkout ↗
+        </a>
+        <input id="licenseInput" type="text" placeholder="RR-A1B2C3-D4E5F6" class="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-white font-mono uppercase placeholder:text-zinc-500" />
+        <p id="upgradeMsg" class="hidden text-xs font-medium"></p>
+        <button onclick="activateLicense()" class="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs cursor-pointer">
+          Activate Pro License
+        </button>
+      </div>
     </div>
   </div>
 
@@ -708,11 +725,20 @@
       }
     }
 
+    let discordUsername = 'mossycrate';
+
+    window.copyDiscord = async () => {
+      await navigator.clipboard.writeText(discordUsername);
+      showToast(`Copied @${discordUsername} — paste in Discord to DM!`);
+    };
+
     async function loadConfig() {
       const res = await fetch('/api/config');
       const data = await res.json();
       if (data.discordContact) {
-        document.getElementById('discordPrompt').textContent = `Message on Discord (${data.discordContact})`;
+        discordUsername = data.discordContact.replace(/^@/, '');
+        document.getElementById('discordHandleText').textContent = `@${discordUsername}`;
+        document.getElementById('copyDiscordBtn').textContent = `Copy @${discordUsername}`;
       }
       if (data.checkoutUrl) {
         const link = document.getElementById('checkoutLink');
