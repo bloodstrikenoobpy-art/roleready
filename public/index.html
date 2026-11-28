@@ -29,13 +29,61 @@
     .hero-glow {
       background: radial-gradient(ellipse 75% 55% at 50% -5%, rgba(59, 130, 246, 0.22), rgba(99, 102, 241, 0.08) 45%, transparent 75%);
     }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .anim-enter {
+      opacity: 0;
+      animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.16s; }
+    .delay-3 { animation-delay: 0.24s; }
+    .delay-4 { animation-delay: 0.32s; }
+    .shimmer-bar {
+      background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .logo-pulse {
+      animation: pulseGlow 1.8s ease-in-out infinite;
+    }
     @media print {
-      header, #hero, #workspaceHeader, #analyzeForm, #pricing, #faq, footer, #proLockedBanner { display: none !important; }
+      header, #hero, #workspaceHeader, #analyzeForm, #pricing, #faq, footer, #proLockedBanner, #pageLoader, #scanLoader { display: none !important; }
       body { background: #ffffff !important; color: #09090b !important; }
     }
   </style>
 </head>
 <body class="bg-[#09090B] text-zinc-100 min-h-screen antialiased selection:bg-blue-500/30 selection:text-blue-200">
+  <!-- Premium Initial Page Loader -->
+  <div id="pageLoader" class="fixed inset-0 z-50 bg-[#09090B] flex flex-col items-center justify-center gap-4 transition-opacity duration-500">
+    <svg width="44" height="44" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" class="logo-pulse">
+      <path d="M14 2L25 8.5V19.5L14 26L3 19.5V8.5L14 2Z" fill="#18181B" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M9.5 16.5L14 9.5L18.5 16.5H15.2V20.5H12.8V16.5H9.5Z" fill="#3B82F6"/>
+      <circle cx="14" cy="6.2" r="1.4" fill="#FFFFFF"/>
+    </svg>
+    <div class="w-36 h-1 rounded-full bg-zinc-800 overflow-hidden">
+      <div id="loaderProgress" class="h-full w-0 bg-gradient-to-r from-blue-500 to-indigo-400 transition-all duration-300 ease-out"></div>
+    </div>
+  </div>
   <!-- Glass Top Navigation -->
   <header class="sticky top-0 z-30 bg-[#09090B]/80 backdrop-blur-md border-b border-white/10">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
@@ -75,24 +123,24 @@
     <div class="absolute inset-0 bg-grid-dark [mask-image:radial-gradient(ellipse_at_top,black_35%,transparent_80%)] pointer-events-none"></div>
 
     <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-8 text-center space-y-4">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-zinc-300">
-        <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+      <div class="anim-enter inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-zinc-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse"></span>
         All-in-One Job Search Copilot
       </div>
 
-      <h1 class="text-3xl sm:text-5xl font-semibold tracking-[-0.03em] bg-gradient-to-b from-white via-white to-zinc-400 bg-clip-text text-transparent leading-tight">
+      <h1 class="anim-enter delay-1 text-3xl sm:text-5xl font-semibold tracking-[-0.03em] bg-gradient-to-b from-white via-white to-zinc-400 bg-clip-text text-transparent leading-tight">
         Match your resume. Land the interview.
       </h1>
 
-      <p class="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
+      <p class="anim-enter delay-2 text-sm sm:text-base text-zinc-400 max-w-xl mx-auto leading-relaxed">
         ATS keyword matching, bullet rewriting, recruiter outreach, interview prep, and job tracking in one workspace.
       </p>
 
-      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
-        <a href="#analyzer" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/20 transition">
+      <div class="anim-enter delay-3 flex flex-wrap items-center justify-center gap-3 pt-1">
+        <a href="#analyzer" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-medium text-sm shadow-lg shadow-blue-600/25 transition-all duration-200">
           Open Workspace Free
         </a>
-        <button type="button" onclick="loadSampleAndScroll()" class="px-5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-200 font-medium text-sm border border-white/10 transition cursor-pointer">
+        <button type="button" onclick="loadSampleAndScroll()" class="px-5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 active:scale-[0.98] text-zinc-200 font-medium text-sm border border-white/10 transition-all duration-200 cursor-pointer">
           Try Sample Match
         </button>
       </div>
@@ -109,7 +157,7 @@
       <div id="historyItems" class="flex flex-wrap gap-2"></div>
     </div>
 
-    <div class="bg-zinc-900/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden">
+    <div class="anim-enter delay-4 bg-zinc-900/70 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden transition-all duration-300 hover:border-white/15">
       <!-- App Window Header + Tool Tabs -->
       <div id="workspaceHeader" class="border-b border-white/10 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 bg-white/[0.02]">
         <div class="flex items-center gap-1.5 overflow-x-auto">
@@ -241,6 +289,21 @@
       </div>
     </div>
 
+    <!-- Shimmer Scanning Skeleton -->
+    <div id="scanLoader" class="hidden bg-zinc-900/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-4 w-4 rounded-full border-2 border-blue-500 border-t-transparent animate-spin"></div>
+          <span id="scanStageText" class="text-xs font-medium text-blue-300">Scanning ATS keywords &amp; formatting...</span>
+        </div>
+        <span class="text-[11px] font-mono text-zinc-500">Analyzing</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="h-20 rounded-xl shimmer-bar"></div>
+        <div class="h-20 rounded-xl shimmer-bar"></div>
+      </div>
+    </div>
+
     <!-- ATS Matcher Results -->
     <div id="results" class="hidden space-y-6">
       <div class="bg-zinc-900/70 backdrop-blur-md border border-white/10 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -344,7 +407,7 @@
   </main>
 
   <!-- Why RoleReady Comparison + Privacy Strip -->
-  <section class="border-t border-white/10 bg-[#09090B]">
+  <section class="reveal border-t border-white/10 bg-[#09090B]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-8">
       <div class="text-center max-w-xl mx-auto space-y-2">
         <h2 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">Why applicants switch to RoleReady</h2>
@@ -390,7 +453,7 @@
   </section>
 
   <!-- Pricing -->
-  <section id="pricing" class="border-t border-white/10 bg-[#0C0C0F]">
+  <section id="pricing" class="reveal border-t border-white/10 bg-[#0C0C0F]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-10">
       <div class="text-center max-w-lg mx-auto">
         <h2 class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">Simple pricing</h2>
@@ -444,7 +507,7 @@
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="border-t border-white/10 bg-[#09090B]">
+  <section id="faq" class="reveal border-t border-white/10 bg-[#09090B]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-8">
       <h2 class="text-xl font-semibold text-white tracking-tight text-center">Questions &amp; Answers</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -950,13 +1013,52 @@
       setTimeout(() => (btn.textContent = prev), 1400);
     };
 
+    function animateScore(target) {
+      const el = document.getElementById('resScore');
+      const start = performance.now();
+      const duration = 650;
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${Math.round(target * eased)}%`;
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Initial Page Loader & Scroll Reveal
+    window.addEventListener('DOMContentLoaded', () => {
+      const bar = document.getElementById('loaderProgress');
+      const loader = document.getElementById('pageLoader');
+      requestAnimationFrame(() => { bar.style.width = '100%'; });
+      setTimeout(() => {
+        loader.style.opacity = '0';
+        setTimeout(() => loader.remove(), 450);
+      }, 380);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    });
+
     window.renderAnalysis = (a) => {
       lastAnalysis = a;
-      document.getElementById('results').classList.remove('hidden');
+      const resultsEl = document.getElementById('results');
+      resultsEl.classList.remove('hidden');
+      resultsEl.style.animation = 'fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards';
       document.getElementById('resGrade').textContent = a.grade;
       document.getElementById('resRole').textContent = a.roleTitle;
       document.getElementById('resWords').textContent = `Resume length: ${a.wordCount} words`;
-      document.getElementById('resScore').textContent = `${a.score}%`;
+      animateScore(a.score);
 
       document.getElementById('checksList').innerHTML = a.checks
         .map(
@@ -1017,9 +1119,25 @@
       e.preventDefault();
       const errorBox = document.getElementById('errorBox');
       const btn = document.getElementById('submitBtn');
+      const scanLoader = document.getElementById('scanLoader');
+      const scanStage = document.getElementById('scanStageText');
       errorBox.classList.add('hidden');
+      document.getElementById('results').classList.add('hidden');
+      scanLoader.classList.remove('hidden');
       btn.disabled = true;
-      btn.textContent = 'Analyzing...';
+      btn.textContent = 'Scanning...';
+
+      const stages = [
+        'Scanning ATS keywords & formatting...',
+        'Checking quantified metrics & clichés...',
+        'Generating interview prep & action plan...'
+      ];
+      let stepIdx = 0;
+      scanStage.textContent = stages[0];
+      const stageTimer = setInterval(() => {
+        stepIdx = (stepIdx + 1) % stages.length;
+        scanStage.textContent = stages[stepIdx];
+      }, 650);
 
       try {
         const res = await fetch('/api/analyze', {
@@ -1049,6 +1167,8 @@
         errorBox.textContent = err.message;
         errorBox.classList.remove('hidden');
       } finally {
+        clearInterval(stageTimer);
+        scanLoader.classList.add('hidden');
         btn.disabled = false;
         btn.textContent = 'Run Free Match Check';
       }
