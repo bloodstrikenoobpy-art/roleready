@@ -158,17 +158,24 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="resumeText" class="block text-xs font-medium text-zinc-300 mb-1.5">Your Resume</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="resumeText" class="text-xs font-medium text-zinc-300">Your Resume</label>
+                <span id="resumeWordCount" class="text-[11px] font-mono text-zinc-500">0 words</span>
+              </div>
               <textarea id="resumeText" rows="7" required placeholder="Paste your resume text here..." class="w-full p-3.5 rounded-lg bg-zinc-950/90 border border-zinc-800 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"></textarea>
             </div>
             <div>
-              <label for="jobText" class="block text-xs font-medium text-zinc-300 mb-1.5">Job Description</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="jobText" class="text-xs font-medium text-zinc-300">Job Description</label>
+                <span id="jobWordCount" class="text-[11px] font-mono text-zinc-500">0 words</span>
+              </div>
               <textarea id="jobText" rows="7" required placeholder="Paste the job posting requirements here..." class="w-full p-3.5 rounded-lg bg-zinc-950/90 border border-zinc-800 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"></textarea>
             </div>
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p id="errorBox" class="hidden text-sm text-rose-400 font-medium"></p>
+            <span class="text-[11px] text-zinc-500">Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-zinc-300">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-zinc-300">Enter</kbd> to scan</span>
             <button id="submitBtn" type="submit" class="sm:ml-auto px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/20 transition cursor-pointer disabled:opacity-50">
               Run Free Match Check
             </button>
@@ -242,7 +249,10 @@
           <h3 id="resRole" class="text-2xl font-semibold text-white mt-2"></h3>
           <p id="resWords" class="text-xs text-zinc-400 mt-1"></p>
         </div>
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="saveCurrentToTracker()" class="px-3.5 py-2 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 text-xs font-medium cursor-pointer">
+            + Save to Tracker
+          </button>
           <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 text-xs font-medium cursor-pointer">
             Print / Save PDF
           </button>
@@ -332,6 +342,52 @@
       </div>
     </div>
   </main>
+
+  <!-- Why RoleReady Comparison + Privacy Strip -->
+  <section class="border-t border-white/10 bg-[#09090B]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 space-y-8">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <h2 class="text-xl sm:text-2xl font-semibold text-white tracking-tight">Why applicants switch to RoleReady</h2>
+        <p class="text-xs sm:text-sm text-zinc-400">Stop guessing what ATS filters want—get an unfair advantage in every application.</p>
+      </div>
+      <div class="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900/50">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="border-b border-white/10 text-zinc-400 bg-white/[0.02]">
+            <tr>
+              <th class="py-3.5 px-5 font-medium">Capability</th>
+              <th class="py-3.5 px-5 font-medium">Applying Manually</th>
+              <th class="py-3.5 px-5 font-semibold text-white">RoleReady Pro</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/10 text-zinc-300">
+            <tr>
+              <td class="py-3 px-5">ATS Keyword &amp; Cliché Audit</td>
+              <td class="py-3 px-5 text-zinc-500">Guesswork (30+ mins)</td>
+              <td class="py-3 px-5 text-emerald-400 font-medium">✓ Instant 5-point scan</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-5">Quantified Bullet Rewrites</td>
+              <td class="py-3 px-5 text-zinc-500">Generic duties</td>
+              <td class="py-3 px-5 text-emerald-400 font-medium">✓ 3 metric-driven variations</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-5">Recruiter Outreach &amp; Follow-Ups</td>
+              <td class="py-3 px-5 text-zinc-500">Wait and hope</td>
+              <td class="py-3 px-5 text-emerald-400 font-medium">✓ 4-part outreach + salary script</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-5">Interview 30-60-90 Day Plan</td>
+              <td class="py-3 px-5 text-zinc-500">Unprepared</td>
+              <td class="py-3 px-5 text-emerald-400 font-medium">✓ Custom role roadmap + STAR prep</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-center text-xs text-zinc-500">
+        Privacy Guarantee: Your resume is never sold, indexed publicly, or shared with third-party recruiters.
+      </p>
+    </div>
+  </section>
 
   <!-- Pricing -->
   <section id="pricing" class="border-t border-white/10 bg-[#0C0C0F]">
@@ -468,10 +524,68 @@
     </div>
   </div>
 
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-xs font-medium text-white shadow-2xl"></div>
+
   <script>
     let authToken = localStorage.getItem('rr_token') || '';
     let currentUser = null;
     let savedHistory = [];
+    let lastAnalysis = null;
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function updateWordCounts() {
+      const rWords = document.getElementById('resumeText').value.trim().split(/\s+/).filter(Boolean).length;
+      const jWords = document.getElementById('jobText').value.trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById('resumeWordCount').textContent = `${rWords} words`;
+      document.getElementById('jobWordCount').textContent = `${jWords} words`;
+    }
+    document.getElementById('resumeText').addEventListener('input', updateWordCounts);
+    document.getElementById('jobText').addEventListener('input', updateWordCounts);
+    document.getElementById('analyzeForm').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('analyzeForm').requestSubmit();
+      }
+    });
+
+    window.saveCurrentToTracker = async () => {
+      if (!lastAnalysis) return;
+      if (!authToken) {
+        document.getElementById('authModal').classList.remove('hidden');
+        showToast('Sign in with Gmail to save jobs to your tracker.');
+        return;
+      }
+      const company = prompt('Company name for this role?', 'Target Company');
+      if (!company) return;
+      const res = await fetch('/api/tracker', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          company,
+          role: lastAnalysis.roleTitle,
+          matchScore: lastAnalysis.score
+        })
+      });
+      const data = await res.json();
+      if (res.status === 402 || data.paywall) {
+        window.openUpgradeModal();
+        return;
+      }
+      if (!res.ok) {
+        showToast(data.error || 'Could not save job.');
+        return;
+      }
+      await loadTracker();
+      showToast(`Saved "${lastAnalysis.roleTitle}" to Job Tracker!`);
+    };
 
     function authHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -729,6 +843,7 @@
           return;
         }
         document.getElementById('resumeText').value = data.text;
+        updateWordCounts();
         status.textContent = `Loaded ${file.name}`;
       };
       reader.readAsDataURL(file);
@@ -740,6 +855,7 @@
         'Alex Rivera — alex@example.com | https://linkedin.com/in/alexrivera\nFrontend Developer with 3 years of experience building responsive web applications.\n- Built customer analytics dashboards in React and TypeScript, improving load time by 35%.\n- Collaborated with designers to implement reusable UI components using Tailwind CSS.\n- Integrated REST APIs and reduced frontend bug reports by 25%.';
       document.getElementById('jobText').value =
         'We are hiring a Frontend Developer to build fast, accessible web products.\nRequirements:\n- Strong proficiency in React, TypeScript, and Tailwind CSS.\n- Experience with REST APIs, automated testing, and performance optimization.\n- Ability to collaborate with product managers and design systems teams in a remote environment.';
+      updateWordCounts();
     };
 
     window.loadSampleAndScroll = () => {
@@ -835,6 +951,7 @@
     };
 
     window.renderAnalysis = (a) => {
+      lastAnalysis = a;
       document.getElementById('results').classList.remove('hidden');
       document.getElementById('resGrade').textContent = a.grade;
       document.getElementById('resRole').textContent = a.roleTitle;
