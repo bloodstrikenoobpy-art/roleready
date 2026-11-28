@@ -51,7 +51,9 @@ function verifyPassword(password, stored) {
 
 export function createUser(email, password) {
   const cleanEmail = String(email || '').trim().toLowerCase();
-  if (!cleanEmail || !cleanEmail.includes('@')) throw new Error('Valid email is required.');
+  if (!cleanEmail || !cleanEmail.endsWith('@gmail.com')) {
+    throw new Error('Only @gmail.com email addresses are allowed.');
+  }
   if (String(password || '').length < 6) throw new Error('Password must be at least 6 characters.');
   const db = readDb();
   if (db.users.some((u) => u.email === cleanEmail)) {
