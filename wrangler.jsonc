@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "roleready",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "roleready-db",
+      "database_id": "6604a219-de09-434a-b3cb-7e402b62602c"
+    }
+  ],
+  "vars": {
+    "DISCORD_CONTACT": "DM the founder on Discord"
+  }
+}
