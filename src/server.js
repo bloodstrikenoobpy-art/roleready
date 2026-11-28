@@ -66,7 +66,8 @@ function redactForFreeTier(analysis) {
     coverLetter: null,
     recruiterOutreach: null,
     salaryScript: null,
-    plan306090: null
+    plan306090: null,
+    tailoredResume: null
   };
 }
 

@@ -128,8 +128,41 @@ export function analyzeApplication(resumeText, jobText, roleTitle = 'Target Role
     coverLetter: buildCoverLetter(cleanRole, matchedKeywords.slice(0, 4), topMissing.slice(0, 2)),
     recruiterOutreach: buildRecruiterOutreach(cleanRole, matchedKeywords.slice(0, 3)),
     salaryScript: buildSalaryScript(cleanRole),
-    plan306090: build306090Plan(cleanRole, matchedKeywords.slice(0, 3))
+    plan306090: build306090Plan(cleanRole, matchedKeywords.slice(0, 3)),
+    tailoredResume: buildTailoredResume(resume, cleanRole, matchedKeywords, topMissing)
   };
+}
+
+function buildTailoredResume(originalResume, roleTitle, matched, missing) {
+  const lines = originalResume.split('\n').map((l) => l.trim()).filter(Boolean);
+  const headerLine = lines[0] || '[Your Name] | [Email] | [LinkedIn URL]';
+  const experienceLines = lines
+    .slice(1)
+    .filter((l) => !/^(summary|skills|experience|education)$/i.test(l))
+    .map((l) => (l.startsWith('-') || l.startsWith('•') ? l : `• ${l}`));
+
+  const coreSkills = [...new Set([...matched.slice(0, 8), ...missing.slice(0, 4)])];
+  const skillsLine =
+    coreSkills.length > 0
+      ? coreSkills.join(' • ')
+      : `${roleTitle} • Project Execution • Cross-Functional Collaboration`;
+
+  return `${headerLine}
+Target Role: ${roleTitle}
+
+PROFESSIONAL SUMMARY
+Results-driven ${roleTitle} with hands-on experience in ${matched.slice(0, 4).join(', ') || 'delivering measurable outcomes'}. Proven track record of improving workflows, collaborating across teams, and turning business goals into shipped results.
+
+CORE SKILLS (ATS-ALIGNED)
+${skillsLine}
+${missing.length > 0 ? `(Note: Remove any skill above that you do not have real experience with: ${missing.slice(0, 4).join(', ')})` : ''}
+
+TAILORED EXPERIENCE
+${experienceLines.length > 0 ? experienceLines.join('\n') : `• Delivered measurable results in ${roleTitle} projects, improving efficiency by [X]%.`}
+• Applied ${matched[0] || roleTitle} best practices to streamline delivery and reduce bottlenecks by [X]%.
+
+EDUCATION & CERTIFICATIONS
+[Degree / Certification — Institution, Year]`;
 }
 
 /**
